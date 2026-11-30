@@ -6,6 +6,7 @@ from flask import (Flask, Response, abort, flash, g, redirect, render_template, 
                    url_for)
 
 from . import baseline, config, db, model, service
+from .ii_access import protect
 from .preprocess import EmailReadError, parse_text, read_upload
 
 VERDICTS = {
@@ -20,6 +21,7 @@ def create_app():
     app = Flask(__name__)
     app.secret_key = "local-only-no-accounts"       # the app is single-user and never leaves this PC
     app.config["MAX_CONTENT_LENGTH"] = config.MAX_UPLOAD_BYTES + 100_000
+    protect(app)   # online: only Inbox Investigators subscribers / demo users get in
 
     bundle, reason = model.load_current()
     app.config["MODEL"] = bundle
